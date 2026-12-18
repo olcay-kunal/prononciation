@@ -903,12 +903,54 @@ select:focus {
     margin-bottom: 14px;
 }
 
+.markdown-body ol {
+    margin-left: 20px;
+    margin-bottom: 14px;
+}
+
 .markdown-body li {
     margin-bottom: 6px;
 }
 
 .markdown-body strong {
     color: var(--primary);
+}
+
+.markdown-body code {
+    font-family: var(--font-code);
+    background: rgba(255, 255, 255, 0.08);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.85em;
+}
+
+.markdown-body .table-wrapper {
+    overflow-x: auto;
+    margin: 14px 0;
+}
+
+.markdown-body table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.markdown-body th,
+.markdown-body td {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.markdown-body th {
+    background: rgba(0, 191, 255, 0.12);
+    color: #fff;
+    font-weight: 600;
+}
+
+.markdown-body tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.02);
 }
 
 .transcript-body {
@@ -1035,6 +1077,13 @@ select:focus {
     color: var(--text-secondary);
     opacity: 0.6;
     letter-spacing: 0.5px;
+}
+
+/* Practice Config */
+.field-hint {
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
 }
 
 

@@ -63,18 +63,27 @@
                         </div>
 
                         <div class="form-group col">
-                            <label for="voice-select">Voix du Professeur</label>
+                            <label for="voice-select" id="label-voice">Voix du Professeur</label>
                             <select id="voice-select">
-                                <option value="Aoede" selected>Aoede (Féminin clair)</option>
-                                <option value="Charon">Charon (Masculin posé)</option>
-                                <option value="Kore">Kore (Féminin doux)</option>
-                                <option value="Puck">Puck (Masculin enjoué)</option>
-                                <option value="Fenrir">Fenrir (Masculin grave)</option>
+                                <option value="Aoede" selected>Aoede</option>
                             </select>
                         </div>
                     </div>
 
+                    <div class="form-group">
+                        <label for="mode-select" id="label-mode">Mode de Pratique</label>
+                        <select id="mode-select">
+                            <option value="pronunciation" selected>Coach de Prononciation</option>
+                            <option value="monologue">Discours Long / Monologue (DELF)</option>
+                            <option value="roleplay">Jeu de Rôle (Scénario)</option>
+                        </select>
+                        <small id="mode-hint" class="field-hint"></small>
+                    </div>
 
+                    <div class="form-group hidden" id="scenario-group">
+                        <label for="scenario-select" id="label-scenario">Scénario de Jeu de Rôle</label>
+                        <select id="scenario-select"></select>
+                    </div>
                 </div>
 
                 <!-- PEDAGOGICAL TIPS SHEET -->

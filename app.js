@@ -1,18 +1,93 @@
 
 const CONFIG = {
     DEFAULT_API_KEY: '',
-    WS_URL: 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent',
-    PRIMARY_LIVE_MODEL: 'models/gemini-3.8-live',
+    WS_URL: 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent',
+    PRIMARY_LIVE_MODEL: 'models/gemini-live-1',
     FALLBACK_LIVE_MODELS: [
+        'models/gemini-4-live',
+        'models/gemini-3.8-live',
         'models/gemini-3.1-flash-live-preview'
     ]
 };
+
+const STANDARD_VOICES = [
+    { name: 'Aoede', fr: 'Aéré et clair', tr: 'Ferah ve net' },
+    { name: 'Charon', fr: 'Posé et informatif', tr: 'Sakin ve bilgilendirici' },
+    { name: 'Kore', fr: 'Ferme et doux', tr: 'Net ve yumuşak' },
+    { name: 'Puck', fr: 'Enjoué et vif', tr: 'Neşeli ve canlı' },
+    { name: 'Fenrir', fr: 'Expressif et grave', tr: 'İfadeli ve tok' },
+    { name: 'Zephyr', fr: 'Lumineux et léger', tr: 'Parlak ve akıcı' },
+    { name: 'Leda', fr: 'Juvénile et naturel', tr: 'Genç ve doğal' },
+    { name: 'Orus', fr: 'Assuré et posé', tr: 'Kendinden emin' },
+    { name: 'Callirrhoe', fr: 'Décontracté et fluide', tr: 'Rahat ve akıcı' },
+    { name: 'Autonoe', fr: 'Clair et dynamique', tr: 'Canlı ve berrak' },
+    { name: 'Enceladus', fr: 'Doux et posé', tr: 'Yumuşak ve dingin' },
+    { name: 'Iapetus', fr: 'Chaleureux et stable', tr: 'Sıcak ve dengeli' },
+    { name: 'Umbriel', fr: 'Aisé et naturel', tr: 'Doğal ve rahat' },
+    { name: 'Algieba', fr: 'Velouté et articulé', tr: 'Akıcı ve net' },
+    { name: 'Despina', fr: 'Doux et accueillant', tr: 'Samimi ve yumuşak' },
+    { name: 'Erinome', fr: 'Net et précis', tr: 'Açık ve keskin' },
+    { name: 'Algenib', fr: 'Grave et expressif', tr: 'Derin ve vurgulu' },
+    { name: 'Rasalgethi', fr: 'Structuré et clair', tr: 'Düzenli ve net' },
+    { name: 'Laomedeia', fr: 'Dynamique et souriant', tr: 'Enerjik ve güleç' },
+    { name: 'Achernar', fr: 'Doux et attentif', tr: 'Nazik ve dikkatli' },
+    { name: 'Alnilam', fr: 'Direct et posé', tr: 'Doğrudan ve ölçülü' },
+    { name: 'Schedar', fr: 'Équilibré et neutre', tr: 'Dengeli ve nötr' },
+    { name: 'Gacrux', fr: 'Mûr et chaleureux', tr: 'Olgun ve sıcak' },
+    { name: 'Pulcherrima', fr: 'Expressif et mélodieux', tr: 'Melodik ve canlı' },
+    { name: 'Achird', fr: 'Bienveillant et clair', tr: 'Dostane ve açık' },
+    { name: 'Zubenelgenubi', fr: 'Détendu et conversationnel', tr: 'Doğal sohbet tonu' },
+    { name: 'Vindemiatrix', fr: 'Calme et articulé', tr: 'Sakin ve tane tane' },
+    { name: 'Sadachbia', fr: 'Vif et engageant', tr: 'Hareketli ve ilgili' },
+    { name: 'Sadaltager', fr: 'Savant et posé', tr: 'Ölçülü ve açıklayıcı' },
+    { name: 'Sulafat', fr: 'Chaleureux et fluide', tr: 'Sıcak ve akıcı' }
+];
+
+const ROLEPLAY_SCENARIOS = [
+    {
+        id: 'cafe',
+        frLabel: 'Au café / restaurant (Serveur)',
+        trLabel: 'Kafe / Restoranda (Garson ile)',
+        rolePrompt: 'Tu es serveur ou serveuse dans un café parisien accueillant. Accueille le client, prends sa commande, propose une suggestion du jour et gère les petits imprévus avec bienveillance.'
+    },
+    {
+        id: 'interview',
+        frLabel: "Entretien d'embauche (Recruteur)",
+        trLabel: 'İş Görüşmesinde (İşe Alım Uzmanı)',
+        rolePrompt: "Tu es recruteur ou recruteuse dans une entreprise francophone. Mène un entretien bienveillant : demande au candidat de se présenter, de parler de son parcours, de ses motivations et de ses projets futurs."
+    },
+    {
+        id: 'neighbor',
+        frLabel: 'Entre voisins (Vie quotidienne)',
+        trLabel: 'Komşu ile Günlük Sohbet',
+        rolePrompt: "Tu es le voisin ou la voisine chaleureux(se) de l'apprenant dans un immeuble francophone. Discutez du quartier, de la météo, des projets du week-end ou d'un petit service à rendre."
+    },
+    {
+        id: 'doctor',
+        frLabel: 'À la pharmacie / chez le médecin',
+        trLabel: 'Eczane veya Doktorda',
+        rolePrompt: 'Tu es pharmacien(ne) ou médecin généraliste attentif(ve). Pose des questions sur les symptômes, depuis quand ils durent et donne des conseils clairs.'
+    },
+    {
+        id: 'shop',
+        frLabel: 'Dans un magasin / boulangerie',
+        trLabel: 'Mağaza veya Fırında Alışveriş',
+        rolePrompt: "Tu es commerçant(e) dans une boutique ou boulangerie de quartier. Aide l'apprenant à choisir, précise les prix, les quantités et échange quelques mots cordiaux."
+    }
+];
 
 const dom = {
     apiKey: document.getElementById('api-key'),
     toggleApiKey: document.getElementById('toggle-api-key'),
     levelSelect: document.getElementById('level-select'),
+    labelVoice: document.getElementById('label-voice'),
     voiceSelect: document.getElementById('voice-select'),
+    labelMode: document.getElementById('label-mode'),
+    modeSelect: document.getElementById('mode-select'),
+    modeHint: document.getElementById('mode-hint'),
+    scenarioGroup: document.getElementById('scenario-group'),
+    labelScenario: document.getElementById('label-scenario'),
+    scenarioSelect: document.getElementById('scenario-select'),
     connectionBadge: document.getElementById('connection-badge'),
     badgeText: document.getElementById('badge-text'),
     btnTalk: document.getElementById('btn-talk'),
@@ -41,10 +116,15 @@ let state = {
     muted: false,
     autoScroll: true,
     ws: null,
-    currentLiveModel: 'models/gemini-3.8-live',
+    currentLiveModel: CONFIG.PRIMARY_LIVE_MODEL,
     currentLiveModelIndex: 0,
     userInitiatedDisconnect: false,
-    
+    sessionResumptionHandle: null,
+    resumeAttempts: 0,
+    isAutoResuming: false,
+    compatMode: false,
+    goAwayReceived: false,
+
     // Audio Contexts
     captureContext: null,
     playbackContext: null,
@@ -69,9 +149,129 @@ let state = {
     audioAccumulator: []
 };
 
+/**
+ * Indique si le niveau CECRL sélectionné bénéficie d'un accompagnement bilingue en turc.
+ * @param {string} level - Le niveau CECRL.
+ * @returns {boolean} Vrai pour A1 et A2.
+ */
+function isTurkishLevel(level) {
+    return level === 'A1' || level === 'A2';
+}
+
+/**
+ * Retourne les libellés d'interface localisés selon le niveau CECRL (turc pour A1/A2, français pour B1+).
+ * @param {string} level - Le niveau CECRL sélectionné.
+ * @returns {Object} Dictionnaire des libellés et descriptions UI.
+ */
+function getUiStrings(level) {
+    if (isTurkishLevel(level)) {
+        return {
+            voiceLabel: 'Öğretmen Sesi (Voix)',
+            modeLabel: 'Pratik Modu (Mode de pratique)',
+            modes: {
+                pronunciation: 'Telaffuz Koçu (Prononciation)',
+                monologue: 'Uzun Konuşma / Monolog (DELF)',
+                roleplay: 'Günlük Rol Yapma (Jeu de rôle)'
+            },
+            modeHints: {
+                pronunciation: 'Sokratik telaffuz koçluğu ve cümle içi ses egzersizleri.',
+                monologue: '1-3 dakika kesintisiz konuşun; öğretmen sözünüzü kesmeden dinler ve takip soruları sorar.',
+                roleplay: 'Seçilen günlük senaryoda öğretmenle karşılıklı doğal Fransızca konuşma pratiği.'
+            },
+            scenarioLabel: 'Rol Yapma Senaryosu',
+            resumingStatus: 'Bağlantı kesintisiz sürdürülüyor...'
+        };
+    }
+
+    return {
+        voiceLabel: 'Voix du Professeur',
+        modeLabel: 'Mode de Pratique',
+        modes: {
+            pronunciation: 'Coach de Prononciation',
+            monologue: 'Discours Long / Monologue (DELF)',
+            roleplay: 'Jeu de Rôle (Scénario)'
+        },
+        modeHints: {
+            pronunciation: 'Coaching socratique ciblé sur les phonèmes et la correction active.',
+            monologue: 'Parlez 1 à 3 minutes en continu sans interruption, avec questions de relance.',
+            roleplay: 'Mise en situation réelle avec un interlocuteur jouant un rôle du quotidien.'
+        },
+        scenarioLabel: 'Scénario de Jeu de Rôle',
+        resumingStatus: 'Reprise transparente de la session...'
+    };
+}
+
+/**
+ * Remplit un élément <select> avec les 30 voix standard en conservant la sélection courante.
+ * @param {HTMLSelectElement} selectEl - Le sélecteur cible.
+ * @param {boolean} useTurkish - Indique si la description doit être en turc.
+ * @param {string} fallbackValue - Valeur de repli si aucune sélection valide n'existe.
+ */
+function populateVoiceSelect(selectEl, useTurkish, fallbackValue) {
+    const previousValue = selectEl.value || fallbackValue;
+    selectEl.innerHTML = '';
+
+    STANDARD_VOICES.forEach(voice => {
+        const option = document.createElement('option');
+        option.value = voice.name;
+        option.textContent = `${voice.name} (${useTurkish ? voice.tr : voice.fr})`;
+        selectEl.appendChild(option);
+    });
+
+    const isValid = STANDARD_VOICES.some(v => v.name === previousValue);
+    selectEl.value = isValid ? previousValue : fallbackValue;
+}
+
+/**
+ * Met à jour tous les libellés, options de modes, scénarios et voix selon le niveau CECRL.
+ * @param {string} level - Le niveau CECRL sélectionné.
+ */
+function applyLocalizedUI(level) {
+    const strings = getUiStrings(level);
+    const useTurkish = isTurkishLevel(level);
+
+    dom.labelVoice.textContent = strings.voiceLabel;
+    dom.labelMode.textContent = strings.modeLabel;
+
+    Array.from(dom.modeSelect.options).forEach(opt => {
+        if (strings.modes[opt.value]) {
+            opt.textContent = strings.modes[opt.value];
+        }
+    });
+
+    const currentMode = dom.modeSelect.value || 'pronunciation';
+    dom.modeHint.textContent = strings.modeHints[currentMode] || '';
+
+    dom.labelScenario.textContent = strings.scenarioLabel;
+    const prevScenario = dom.scenarioSelect.value || 'cafe';
+    dom.scenarioSelect.innerHTML = '';
+    ROLEPLAY_SCENARIOS.forEach(sc => {
+        const opt = document.createElement('option');
+        opt.value = sc.id;
+        opt.textContent = useTurkish ? sc.trLabel : sc.frLabel;
+        dom.scenarioSelect.appendChild(opt);
+    });
+    dom.scenarioSelect.value = ROLEPLAY_SCENARIOS.some(s => s.id === prevScenario) ? prevScenario : 'cafe';
+    dom.scenarioGroup.classList.toggle('hidden', currentMode !== 'roleplay');
+
+    populateVoiceSelect(dom.voiceSelect, useTurkish, 'Aoede');
+}
+
+/**
+ * Active ou désactive les contrôles de session pendant une connexion en cours.
+ * @param {boolean} locked - Vrai pour verrouiller les paramètres de session.
+ */
+function setSessionControlsLocked(locked) {
+    dom.levelSelect.disabled = locked;
+    dom.voiceSelect.disabled = locked;
+    dom.modeSelect.disabled = locked;
+    dom.scenarioSelect.disabled = locked;
+}
+
 // Initialize Application
 window.addEventListener('DOMContentLoaded', () => {
     loadSettings();
+    applyLocalizedUI(dom.levelSelect.value);
     setupEventListeners();
     setupVisualizers();
     
@@ -88,8 +288,16 @@ function loadSettings() {
     if (localStorage.getItem('elan_level')) {
         dom.levelSelect.value = localStorage.getItem('elan_level');
     }
-    if (localStorage.getItem('elan_voice')) {
+    applyLocalizedUI(dom.levelSelect.value);
+
+    if (localStorage.getItem('elan_voice') && STANDARD_VOICES.some(v => v.name === localStorage.getItem('elan_voice'))) {
         dom.voiceSelect.value = localStorage.getItem('elan_voice');
+    }
+    if (localStorage.getItem('elan_mode')) {
+        dom.modeSelect.value = localStorage.getItem('elan_mode');
+    }
+    if (localStorage.getItem('elan_scenario') && ROLEPLAY_SCENARIOS.some(s => s.id === localStorage.getItem('elan_scenario'))) {
+        dom.scenarioSelect.value = localStorage.getItem('elan_scenario');
     }
 }
 
@@ -98,6 +306,8 @@ function saveSettings() {
     // API key and model not saved
     localStorage.setItem('elan_level', dom.levelSelect.value);
     localStorage.setItem('elan_voice', dom.voiceSelect.value);
+    localStorage.setItem('elan_mode', dom.modeSelect.value);
+    localStorage.setItem('elan_scenario', dom.scenarioSelect.value);
 }
 
 // Event Listeners setup
@@ -115,11 +325,17 @@ function setupEventListeners() {
 
     // Save configuration settings dynamically
     dom.levelSelect.addEventListener('change', () => {
-        saveSettings();
         const level = dom.levelSelect.value;
+        applyLocalizedUI(level);
+        saveSettings();
         loadPedagogicalGuide(level);
     });
     dom.voiceSelect.addEventListener('change', saveSettings);
+    dom.modeSelect.addEventListener('change', () => {
+        applyLocalizedUI(dom.levelSelect.value);
+        saveSettings();
+    });
+    dom.scenarioSelect.addEventListener('change', saveSettings);
     
     // API Key input debounce to trigger custom guide loading
     let apiInputTimeout;
@@ -151,7 +367,9 @@ function setupEventListeners() {
             dom.btnMute.innerHTML = '<span class="btn-icon">🔇</span>';
             dom.btnMute.title = "Couper le micro";
             dom.statusText.textContent = "Microphone actif.";
-            if (state.connected) dom.userMicIndicator.classList.add('recording');
+            if (state.connected) {
+                dom.userMicIndicator.classList.add('recording');
+            }
         }
     });
 
@@ -213,10 +431,11 @@ function resizeCanvases() {
 
 /**
  * Établit la session audio et WebSocket avec Gemini Live.
- * Implémente un basculement automatique vers les modèles de secours en cas d'indisponibilité.
+ * Implémente un basculement automatique vers les modèles de secours et une reprise de session transparente.
  * @param {number} [modelIndex=0] - L'index du modèle dans la liste de résilience.
+ * @param {Object} [options={}] - Options de connexion (`compatMode`, `isResume`).
  */
-async function connectSession(modelIndex = 0) {
+async function connectSession(modelIndex = 0, options = {}) {
     const key = getApiKey();
     if (!key) {
         alert("Veuillez saisir votre clé API Google AI Studio.");
@@ -224,14 +443,25 @@ async function connectSession(modelIndex = 0) {
         return;
     }
 
+    const compatMode = Boolean(options.compatMode);
+    const isResume = Boolean(options.isResume);
     const availableModels = [CONFIG.PRIMARY_LIVE_MODEL, ...CONFIG.FALLBACK_LIVE_MODELS];
     const targetModel = availableModels[modelIndex] || CONFIG.PRIMARY_LIVE_MODEL;
+
     state.currentLiveModel = targetModel;
     state.currentLiveModelIndex = modelIndex;
+    state.compatMode = compatMode;
     state.userInitiatedDisconnect = false;
 
-    updateConnectionBadge('connecting', 'Connexion...');
+    if (!isResume && modelIndex === 0 && !compatMode) {
+        state.sessionResumptionHandle = null;
+        state.resumeAttempts = 0;
+        state.goAwayReceived = false;
+    }
+
+    updateConnectionBadge('connecting', isResume ? 'Reprise...' : 'Connexion...');
     dom.btnTalk.disabled = true;
+    setSessionControlsLocked(true);
 
     try {
         dom.statusText.textContent = "1/3 : Activation des flux audio...";
@@ -255,6 +485,7 @@ async function connectSession(modelIndex = 0) {
         
         if (state.ws) {
             try {
+                state.ws.onclose = null;
                 state.ws.close();
             } catch (_) {}
             state.ws = null;
@@ -264,13 +495,29 @@ async function connectSession(modelIndex = 0) {
         
         state.ws.onopen = () => {
             dom.statusText.textContent = `Initialisation du cours (${modelLabel})...`;
-            sendSetupMessage(targetModel);
+            sendSetupMessage(targetModel, compatMode);
         };
         
         state.ws.onclose = (event) => {
             if (state.userInitiatedDisconnect) {
                 dom.statusText.textContent = `Session terminée (Code: ${event.code}).`;
                 cleanupSession();
+                return;
+            }
+
+            if (state.isAutoResuming) {
+                return;
+            }
+
+            if ((state.connected || state.goAwayReceived) && state.sessionResumptionHandle && state.resumeAttempts < 3) {
+                reconnectWithResumption();
+                return;
+            }
+
+            if (!state.connected && event.code === 1007 && !state.compatMode) {
+                setTimeout(() => {
+                    connectSession(modelIndex, { compatMode: true, isResume });
+                }, 400);
                 return;
             }
 
@@ -282,7 +529,7 @@ async function connectSession(modelIndex = 0) {
                 dom.statusText.textContent = `Basculement vers ${nextLabel}...`;
                 
                 setTimeout(() => {
-                    connectSession(modelIndex + 1);
+                    connectSession(modelIndex + 1, { compatMode: false, isResume: false });
                 }, 600);
                 return;
             }
@@ -308,6 +555,35 @@ async function connectSession(modelIndex = 0) {
 }
 
 /**
+ * Reconnecte automatiquement le WebSocket en utilisant le jeton de reprise de session actif.
+ */
+function reconnectWithResumption() {
+    state.resumeAttempts += 1;
+    state.isAutoResuming = true;
+    state.connected = false;
+    stopPlayback();
+
+    const strings = getUiStrings(dom.levelSelect.value);
+    dom.statusText.textContent = strings.resumingStatus;
+    updateConnectionBadge('connecting', 'Reprise...');
+
+    if (state.ws) {
+        try {
+            state.ws.onclose = null;
+            state.ws.close();
+        } catch (_) {}
+        state.ws = null;
+    }
+
+    setTimeout(() => {
+        connectSession(state.currentLiveModelIndex, {
+            compatMode: state.compatMode,
+            isResume: true
+        });
+    }, 400);
+}
+
+/**
  * Interrompt manuellement la session active initiée par l'utilisateur.
  */
 function disconnectSession() {
@@ -317,6 +593,10 @@ function disconnectSession() {
 
 function cleanupSession() {
     state.connected = false;
+    state.isAutoResuming = false;
+    state.goAwayReceived = false;
+    state.sessionResumptionHandle = null;
+    state.resumeAttempts = 0;
     
     // Close WebSocket
     if (state.ws) {
@@ -347,6 +627,7 @@ function cleanupSession() {
     state.currentSegmentText = "";
     state.previousSegmentsText = "";
     
+    setSessionControlsLocked(false);
     dom.btnTalk.disabled = false;
     dom.btnTalk.classList.remove('active');
     dom.btnTalkText.textContent = "Démarrer le cours";
@@ -432,27 +713,61 @@ function getLevelPedagogicalProfile(level) {
 }
 
 /**
- * Transmet le message de configuration initial au serveur Gemini Live.
- * @param {string} modelName - Le nom d'identifiant du modèle ciblé.
+ * Calcule la configuration VAD (Voice Activity Detection) tolérante aux pauses selon le niveau et le mode.
+ * @param {string} level - Le niveau CECRL.
+ * @param {string} mode - Le mode de pratique (`pronunciation`, `monologue`, `roleplay`).
+ * @returns {Object} Configuration `automaticActivityDetection`.
  */
-function sendSetupMessage(modelName) {
-    const level = dom.levelSelect.value;
-    const voice = dom.voiceSelect.value;
-    const levelProfile = getLevelPedagogicalProfile(level);
-    
-    const systemInstructionText = `RÔLE ET POSTURE PÉDAGOGIQUE :
-Tu es un expert d'élite en phonétique et phonologie du français, doublé d'un enseignant socratique bienveillant. Ta spécialité absolue est le coaching d'apprenants turcophones de français.
-Ton objectif n'est pas de supprimer l'accent turc (qui est une richesse), mais d'éliminer les erreurs sur les "phonèmes distinctifs" et les fautes grammaticales qui nuisent à la compréhension.
+function getAutomaticActivityDetectionConfig(level, mode) {
+    let silenceDurationMs = 950;
+    if (mode === 'monologue') {
+        silenceDurationMs = 2000;
+    } else if (isTurkishLevel(level)) {
+        silenceDurationMs = 1500;
+    } else if (level === 'B1' || level === 'B2') {
+        silenceDurationMs = 1150;
+    }
 
-${levelProfile}
+    const endOfSpeechSensitivity = (mode === 'monologue' || isTurkishLevel(level))
+        ? 'END_SENSITIVITY_LOW'
+        : 'END_SENSITIVITY_HIGH';
 
-RÈGLE D'OR DE TRANSCRIPTION ET D'ANALYSE (TRÈS IMPORTANT) :
-1. ÉCOUTE DE L'AUDIO RÉEL : Tu dois écouter le flux audio de l'apprenant avec une rigueur absolue. Si l'apprenant fait une erreur de grammaire (ex: conjugaison erronée comme "Je va danser" au lieu de "Je vais danser") ou une erreur de prononciation, tu dois la relever exactement comme elle a été produite.
-2. PAS DE CORRECTION AUTOMATIQUE (INTERDICTION ABSOLUE D'INTERPRÉTER OU DE CORRIGER) : Ne lisse sous aucun prétexte les propos de l'apprenant. S'il dit "Je va danser", tu dois entendre, acter et transcrire textuellement "Je va danser". Il est strictement interdit d'ajuster ou de corriger la transcription pour la rendre conforme à la grammaire ou à la phonétique correcte. Tu dois confronter l'apprenant avec sa production brute réelle, avec toutes ses fautes de conjugaison, d'accord ou de prononciation.
-3. PRIORISATION DES ERREURS EFFECTIVES : Ta priorité absolue (#1) est de réagir aux erreurs réelles que l'apprenant vient de commettre dans sa phrase actuelle. S'il fait une erreur immédiate, concentre-toi dessus pour la corriger et propose des exercices de répétition. Ne te focalise sur les erreurs théoriques typiques des turcophones (ex: les voyelles nasales dans "danser" au niveau ${level}) que s'il n'a pas commis d'erreur flagrante dans son dernier énoncé (priorité #2).
-4. RESPECT STRICT DU DÉBIT ET DES STRUCTURES DU NIVEAU ${level} : Dans toutes tes répliques audio, applique sans dévier les consignes de débit vocal, de simplicité ou de complexité syntaxique du profil du niveau ${level}. Ne parle jamais trop vite ni avec des structures trop difficiles pour un apprenant débutant ou intermédiaire.
-5. RÈGLE STRICTE SUR L'ALPHABET ET LA TRANSCRIPTION (ANTI-HALLUCINATION) : L'apprenant s'exprime en français (ou pose occasionnellement une question en turc au niveau A1/A2). Toute transcription textuelle (STT) et toute réplique doivent être STRICTEMENT rédigées en ALPHABET LATIN (français / turc). Il est FORMELLEMENT INTERDIT de transcrire des bruits, des silences ou des hésitations en caractères coréens (Hangul), chinois, japonais ou cyrilliques. Tout mot prononcé doit être rattaché phonétiquement au français.
+    return {
+        disabled: false,
+        startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
+        endOfSpeechSensitivity,
+        prefixPaddingMs: 100,
+        silenceDurationMs
+    };
+}
 
+/**
+ * Construit les instructions pédagogiques spécifiques au mode de pratique choisi.
+ * @param {string} mode - Le mode de pratique (`pronunciation`, `monologue`, `roleplay`).
+ * @param {string} scenarioId - L'identifiant du scénario de jeu de rôle.
+ * @param {string} level - Le niveau CECRL.
+ * @returns {string} Bloc d'instructions pour le prompt système.
+ */
+function getModeSystemInstructions(mode, scenarioId, level) {
+    if (mode === 'monologue') {
+        return `MODE ACTIF : DISCOURS LONG / MONOLOGUE (STYLE DELF) :
+1. OBJECTIF CENTRAL : Faire parler l'apprenant en continu pendant 1 à 3 minutes sur un sujet ouvert adapté au niveau ${level} (loisirs, voyage, expérience marquante, choix de société, projet personnel).
+2. TOLÉRANCE ABSOLUE AUX PAUSES : N'interromps JAMAIS l'apprenant pendant qu'il réfléchit à ses mots, à la conjugaison d'un verbe ou à un connecteur logique. Attends qu'il termine clairement son raisonnement avant de prendre la parole.
+3. RELANCES ET APPROFONDISSEMENT : Une fois son monologue terminé, pose 1 ou 2 questions de relance ouvertes qui l'amènent à développer davantage, à enchaîner ses phrases avec des connecteurs ("parce que", "donc", "ensuite", "cependant", "bien que") et à utiliser des temps verbaux variés (passé composé, imparfait, futur, conditionnel selon le niveau ${level}).
+4. BILAN ORAL STRUCTURÉ : Après ses réponses, donne un retour chaleureux et précis portant sur : (a) l'emploi des temps verbaux et la conjugaison, (b) la construction des phrases, et (c) 1 ou 2 points de prononciation essentiels sans casser son élan.
+5. DÉMARRAGE : Salue brièvement l'apprenant, propose un sujet stimulant adapté au niveau ${level} (ou invite-le à choisir le sien) et laisse-lui la parole.`;
+    }
+
+    if (mode === 'roleplay') {
+        const scenario = ROLEPLAY_SCENARIOS.find(s => s.id === scenarioId) || ROLEPLAY_SCENARIOS[0];
+        return `MODE ACTIF : JEU DE RÔLE EN IMMERSION (${scenario.frLabel}) :
+1. PERSONNAGE : ${scenario.rolePrompt}
+2. INTERACTION NATURELLE : Reste dans ton personnage du début à la fin, tout en gardant strictement le débit et la complexité du niveau ${level}. Encourage l'apprenant à formuler des phrases complètes et à varier les temps verbaux.
+3. CORRECTION DOUCE EN CONTEXTE : N'interromps pas l'immersion pour de petites imperfections. Si une erreur de conjugaison ou de prononciation bloque le sens, reformule naturellement en tant que personnage ou donne un bref indice bienveillant avant de relancer le dialogue.
+4. DÉMARRAGE : Entre immédiatement dans ton rôle par une première réplique naturelle et chaleureuse en français adaptée au niveau ${level}.`;
+    }
+
+    return `MODE ACTIF : COACH DE PRONONCIATION SOCRATIQUE :
 MÉTHODOLOGIE SOCRATIQUE & ACTIONS CORRECTIVES :
 Ne donne jamais la solution immédiatement. Si l'apprenant fait une erreur :
 - Guide-le par des questions adaptées à son niveau ${level} pour qu'il réalise ce qu'il a dit : "Tu as dit 'Je va danser'. Quelle est la conjugaison correcte du verbe aller avec 'je' ?"
@@ -477,29 +792,65 @@ Propose des exercices progressifs adaptés au niveau ${level} :
 2. Discrimination auditive / Production par paires minimales : Fais-lui répéter des oppositions cruciales (ex: "au-dessus" / "au-dessous", "vin" / "vent").
 3. Intégration en contexte : Fais-lui prononcer une courte phrase naturelle contenant la forme ou le phonème cible.
 
-RÈGLES DE TOLÉRANCE ET ACCENT :
-L'accent d'origine n'est PAS un obstacle. Si l'apprenant est parfaitement compréhensible, tolère les petites variations. Concentre-toi en priorité absolue sur ce qui change le sens du mot ou rend la phrase grammaticalement incorrecte.
-
-TON ET STYLE INTERACTIF :
-- Sois ultra-encourageant. Célèbre les victoires articulatoires et grammaticales.
-- Utilise des images physiques simples pour la phonétique : "arrondis les lèvres", "recule la langue", etc.
-
 INSTRUCTIONS DE DÉMARRAGE :
 Commence immédiatement en saluant l'apprenant de manière chaleureuse en français en respectant scrupuleusement le débit et le vocabulaire du niveau ${level}. Pose une première question simple et bienveillante pour engager la conversation.`;
+}
+
+/**
+ * Transmet le message de configuration initial au serveur Gemini Live.
+ * @param {string} modelName - Le nom d'identifiant du modèle ciblé.
+ * @param {boolean} [compatMode=false] - Désactive les champs expérimentaux en cas de rejet 1007.
+ */
+function sendSetupMessage(modelName, compatMode = false) {
+    const level = dom.levelSelect.value;
+    const voice = dom.voiceSelect.value;
+    const mode = dom.modeSelect.value || 'pronunciation';
+    const scenarioId = dom.scenarioSelect.value || 'cafe';
+    const levelProfile = getLevelPedagogicalProfile(level);
+    const modeInstructions = getModeSystemInstructions(mode, scenarioId, level);
+
+    const systemInstructionText = `RÔLE ET POSTURE PÉDAGOGIQUE :
+Tu es un expert d'élite en phonétique, grammaire et expression orale du français, doublé d'un enseignant socratique bienveillant. Ta spécialité absolue est le coaching d'apprenants turcophones de français.
+Ton objectif n'est pas de supprimer l'accent turc (qui est une richesse), mais d'éliminer les erreurs sur les "phonèmes distinctifs", d'aider l'apprenant à parler plus longtemps avec aisance, de construire des phrases justes et de conjuguer les verbes aux bons temps.
+
+${levelProfile}
+
+RÈGLE D'OR DE TRANSCRIPTION ET D'ANALYSE (TRÈS IMPORTANT) :
+1. ÉCOUTE DE L'AUDIO RÉEL : Tu dois écouter le flux audio de l'apprenant avec une rigueur absolue. Si l'apprenant fait une erreur de grammaire (ex: conjugaison erronée comme "Je va danser" au lieu de "Je vais danser", mauvais auxiliaire, temps inadapté) ou une erreur de prononciation, tu dois la relever exactement comme elle a été produite.
+2. PAS DE CORRECTION AUTOMATIQUE (INTERDICTION ABSOLUE D'INTERPRÉTER OU DE CORRIGER) : Ne lisse sous aucun prétexte les propos de l'apprenant. S'il dit "Je va danser", tu dois entendre, acter et transcrire textuellement "Je va danser". Il est strictement interdit d'ajuster ou de corriger la transcription pour la rendre conforme à la grammaire ou à la phonétique correcte.
+3. PRIORISATION DES ERREURS EFFECTIVES : Réagis d'abord aux erreurs réelles commises dans l'énoncé actuel (conjugaison, temps verbal, structure de phrase, prononciation).
+4. RESPECT STRICT DU DÉBIT ET DES STRUCTURES DU NIVEAU ${level} : Dans toutes tes répliques audio, applique sans dévier les consignes de débit vocal, de simplicité ou de complexité syntaxique du profil du niveau ${level}.
+5. RÈGLE STRICTE SUR L'ALPHABET ET LA TRANSCRIPTION (ANTI-HALLUCINATION) : L'apprenant s'exprime en français (ou pose occasionnellement une question en turc au niveau A1/A2). Toute transcription textuelle (STT) et toute réplique doivent être STRICTEMENT rédigées en ALPHABET LATIN (français / turc). Il est FORMELLEMENT INTERDIT de transcrire des bruits, des silences ou des hésitations en caractères coréens (Hangul), chinois, japonais ou cyrilliques. Tout mot prononcé doit être rattaché phonétiquement au français.
+
+${modeInstructions}
+
+RÈGLES DE TOLÉRANCE ET ACCENT :
+L'accent d'origine n'est PAS un obstacle. Si l'apprenant est parfaitement compréhensible, tolère les petites variations. Concentre-toi en priorité absolue sur ce qui change le sens du mot, bloque la fluidité ou rend la phrase grammaticalement incorrecte.
+
+TON ET STYLE INTERACTIF :
+- Sois ultra-encourageant. Célèbre les victoires articulatoires, grammaticales et les longues prises de parole.
+- Utilise des images physiques simples pour la phonétique : "arrondis les lèvres", "recule la langue", etc.`;
+
+    const generationConfig = {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+            voiceConfig: {
+                prebuiltVoiceConfig: {
+                    voiceName: voice
+                }
+            }
+        }
+    };
+
+    if (!compatMode) {
+        generationConfig.enableAffectiveDialog = true;
+        generationConfig.speechConfig.languageCode = "fr-FR";
+    }
 
     const setupPayload = {
         setup: {
             model: modelName,
-            generationConfig: {
-                responseModalities: ["AUDIO"],
-                speechConfig: {
-                    voiceConfig: {
-                        prebuiltVoiceConfig: {
-                            voiceName: voice
-                        }
-                    }
-                }
-            },
+            generationConfig,
             systemInstruction: {
                 parts: [
                     {
@@ -508,7 +859,16 @@ Commence immédiatement en saluant l'apprenant de manière chaleureuse en franç
                 ]
             },
             inputAudioTranscription: {},
-            outputAudioTranscription: {}
+            outputAudioTranscription: {},
+            contextWindowCompression: {
+                slidingWindow: {}
+            },
+            sessionResumption: state.sessionResumptionHandle
+                ? { handle: state.sessionResumptionHandle }
+                : {},
+            realtimeInputConfig: {
+                automaticActivityDetection: getAutomaticActivityDetectionConfig(level, mode)
+            }
         }
     };
     
@@ -538,8 +898,23 @@ async function handleWebSocketMessage(event) {
         appendSystemMessage(`Erreur API (${msg.error.code || 'Inconnue'}) : ${msg.error.message || JSON.stringify(msg.error)}`);
     }
 
+    if (msg.sessionResumptionUpdate && msg.sessionResumptionUpdate.resumable && msg.sessionResumptionUpdate.newHandle) {
+        state.sessionResumptionHandle = msg.sessionResumptionUpdate.newHandle;
+    }
+
+    if (msg.goAway) {
+        state.goAwayReceived = true;
+        if (state.sessionResumptionHandle && !state.userInitiatedDisconnect && !state.isAutoResuming && state.resumeAttempts < 3) {
+            reconnectWithResumption();
+            return;
+        }
+    }
+
     if (msg.setupComplete) {
         state.connected = true;
+        state.isAutoResuming = false;
+        state.goAwayReceived = false;
+        state.resumeAttempts = 0;
         state.userInitiatedDisconnect = false;
         
         dom.btnTalk.disabled = false;
@@ -551,7 +926,9 @@ async function handleWebSocketMessage(event) {
         const activeLabel = state.currentLiveModel.replace('models/', '');
         dom.statusText.textContent = `Professeur connecté (${activeLabel}). Parlez dans votre micro.`;
         
-        startStreamingMicrophone();
+        if (!state.recorderNode) {
+            startStreamingMicrophone();
+        }
         return;
     }
 
@@ -1119,25 +1496,44 @@ async function triggerEvaluationReport() {
     }
 }
 
+/**
+ * Génère le rapport d'évaluation pédagogique détaillé via l'API REST Gemini.
+ * Inclut prononciation, conjugaisons/temps verbaux, structure des phrases, fluidité et tableau comparatif.
+ * @param {string} apiKey - Clé API Google AI Studio.
+ * @param {Array<{role: string, text: string}>} dialogue - Historique des échanges.
+ * @returns {Promise<string>} Rapport Markdown généré.
+ */
 async function generateEvaluationReportREST(apiKey, dialogue) {
     const dialogueStr = dialogue.map(m => `${m.role === 'user' ? 'Apprenant' : 'Professeur'}: ${m.text}`).join('\n');
-    
-    const promptText = `Tu es un expert d'élite en phonétique et phonologie du français, spécialisé dans l'accompagnement pédagogique d'apprenants turcophones.
+    const level = dom.levelSelect.value;
+    const mode = dom.modeSelect.value || 'pronunciation';
+    const turkishNote = isTurkishLevel(level)
+        ? `L'apprenant est au niveau ${level} : rédige des explications très claires et accessibles, en ajoutant de courts conseils pratiques en turc entre parenthèses lorsque cela aide à comprendre une règle de temps verbal ou un geste articulatoire.`
+        : `L'apprenant est au niveau ${level} : rédige entièrement en français clair, précis et stimulant.`;
+
+    const promptText = `Tu es un expert d'élite en phonétique, grammaire et expression orale du français, spécialisé dans l'accompagnement pédagogique d'apprenants turcophones.
+Contexte de la session : Niveau CECRL = ${level}, Mode de pratique = ${mode}.
+${turkishNote}
+
 Voici la transcription complète de la session d'apprentissage en temps réel qui vient de se terminer :
 
 ---
 ${dialogueStr}
 ---
 
-Analyse les performances de l'apprenant (marqué comme "Apprenant") durant cette session. Rédige un rapport d'évaluation pédagogique détaillé, structuré, chaleureux et encourageant en français, au format Markdown.
+Analyse les performances de l'apprenant (marqué comme "Apprenant") durant cette session. Rédige un rapport d'évaluation pédagogique détaillé, structuré, chaleureux et encourageant au format Markdown.
 
-CONSIGNE CRITIQUE DE TRANSCRIPTION : Dans ton rapport, ne corrige JAMAIS les erreurs de l'apprenant lors des citations. Transcris ses fautes de grammaire ou de prononciation telles qu'elles ont été prononcées (ex: écrire "Je va danser" si c'est ce qu'il a dit) sans lissage ni interprétation, afin qu'il puisse travailler sur ses erreurs réelles.
+CONSIGNE CRITIQUE DE TRANSCRIPTION : Dans ton rapport, ne corrige JAMAIS les erreurs de l'apprenant lors des citations. Transcris ses fautes de grammaire, de conjugaison ou de prononciation telles qu'elles ont été prononcées (ex: écrire "Je va danser" si c'est ce qu'il a dit) sans lissage ni interprétation, afin qu'il puisse travailler sur ses erreurs réelles.
 
-Le rapport doit contenir obligatoirement les sections suivantes :
-1. **Résumé de la session** : Un court résumé de l'échange et de la participation de l'apprenant.
-2. **Diagnostic des erreurs de prononciation** : Identifie les erreurs commises par l'apprenant, en faisant le lien avec les pièges typiques des turcophones si applicable (ex: dévoisement des consonnes finales, ajout de voyelles nasales, confusion /u/ et /y/, voyelles de soutien). Cite les phrases/mots prononcés.
-3. **Réussites & Progrès** : Valorise les mots bien prononcés, les moments où l'apprenant s'est auto-corrigé ou a bien réagi aux questions socratiques du professeur.
-4. **Plan d'entraînement recommandé** : Propose 2 ou 3 exercices simples de gymnastique articulatoire ou de discrimination auditive basés sur les erreurs observées.
+Le rapport doit contenir obligatoirement les 8 sections suivantes dans cet ordre :
+1. **Résumé de la session** : Un court bilan de l'échange, du thème abordé et de la participation de l'apprenant.
+2. **Diagnostic des erreurs de prononciation** : Identifie les erreurs phonétiques commises, en faisant le lien avec les pièges typiques des turcophones si applicable (dévoisement des consonnes finales, voyelles nasales, confusion /u/ et /y/, voyelles de soutien). Cite les mots/phrases prononcés.
+3. **Conjugaisons & Emploi des Temps** : Évalue la justesse des conjugaisons et le choix des temps verbaux (présent, passé composé, imparfait, futur, conditionnel, subjonctif selon le niveau ${level}). Relève les erreurs exactes et explique comment choisir le bon temps.
+4. **Structure des Phrases & Connecteurs** : Analyse la construction syntaxique, l'ordre des mots, les accords et l'utilisation des connecteurs logiques pour relier les idées.
+5. **Fluidité & Continuité du Discours** : Évalue la capacité à développer une idée sur plusieurs phrases, le rythme et les progrès vers un discours plus long.
+6. **Tableau Comparatif : Ce que tu as dit → Français naturel / correct** : Présente un tableau Markdown avec exactement 3 colonnes : \`| Ce que tu as dit | Français correct / naturel | Explication (Temps / Grammaire / Prononciation) |\`. Dans la 1re colonne, conserve la citation brute exacte sans aucune correction automatique.
+7. **Réussites & Progrès** : Valorise les mots bien prononcés, les phrases bien construites, les bons choix de temps et les auto-corrections.
+8. **Plan d'entraînement recommandé** : Propose 2 ou 3 exercices concrets (articulation, enchaînement de phrases ou transformation de temps verbaux) basés sur les erreurs observées.
 
 Rédige uniquement le rapport en Markdown.`;
 
@@ -1296,64 +1692,155 @@ function downloadReportFile(reportMarkdown, dialogue) {
     document.body.removeChild(link);
 }
 
+/**
+ * Formate les styles inline Markdown sécurisés (gras, italique, code) après échappement HTML.
+ * @param {string} text - Ligne déjà échappée contre l'injection HTML.
+ * @returns {string} HTML inline formaté.
+ */
+function formatInlineMarkdown(text) {
+    return text
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/(^|[\s(])_(.*?)_(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
+}
+
+/**
+ * Convertit un document Markdown (titres, listes ordonnées/à puces, tableaux) en HTML sécurisé.
+ * @param {string} md - Texte Markdown brut.
+ * @returns {string} Fragment HTML rendu.
+ */
 function parseMarkdownToHTML(md) {
     if (!md) return "";
-    
-    // Escape HTML
-    let html = md
+
+    const escaped = md
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
-        
-    // Headers
-    html = html.replace(/^# (.*?)$/gm, '<h1>$1</h1>');
-    html = html.replace(/^## (.*?)$/gm, '<h2>$1</h2>');
-    html = html.replace(/^### (.*?)$/gm, '<h3>$1</h3>');
-    html = html.replace(/^#### (.*?)$/gm, '<h4>$1</h4>');
-    
-    // Bold
-    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    
-    // Italic
-    html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
-    html = html.replace(/_(.*?)_/g, '<em>$1</em>');
-    
-    // Lists
-    let inList = false;
-    const lines = html.split('\n');
-    const processedLines = lines.map(line => {
-        const listMatch = line.match(/^([*\-]\s+)(.*?)$/);
-        if (listMatch) {
-            let itemText = listMatch[2];
-            if (!inList) {
-                inList = true;
-                return '<ul><li>' + itemText + '</li>';
-            }
-            return '<li>' + itemText + '</li>';
-        } else {
-            if (inList) {
-                inList = false;
-                return '</ul>' + line;
-            }
-            return line;
+
+    const lines = escaped.split('\n');
+    const output = [];
+    let listType = null;
+    let inTable = false;
+    let tableRows = [];
+    let paragraphLines = [];
+
+    const flushParagraph = () => {
+        if (paragraphLines.length === 0) return;
+        output.push(`<p>${paragraphLines.map(formatInlineMarkdown).join('<br>')}</p>`);
+        paragraphLines = [];
+    };
+
+    const flushList = () => {
+        if (!listType) return;
+        output.push(`</${listType}>`);
+        listType = null;
+    };
+
+    const flushTable = () => {
+        if (!inTable || tableRows.length === 0) {
+            inTable = false;
+            tableRows = [];
+            return;
         }
-    });
-    if (inList) {
-        processedLines.push('</ul>');
+
+        const parseRow = (rowStr) => rowStr
+            .replace(/^\|/, '')
+            .replace(/\|$/, '')
+            .split('|')
+            .map(cell => formatInlineMarkdown(cell.trim()));
+
+        const isSeparatorRow = (rowStr) => /^\|?(\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?$/.test(rowStr.trim()) ||
+            /^\|(\s*:?-{3,}:?\s*\|)+$/.test(rowStr.trim());
+
+        let html = '<div class="table-wrapper"><table>';
+        let bodyStartIndex = 0;
+
+        if (tableRows.length >= 2 && isSeparatorRow(tableRows[1])) {
+            const headers = parseRow(tableRows[0]);
+            html += '<thead><tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr></thead>';
+            bodyStartIndex = 2;
+        }
+
+        const bodyRows = tableRows.slice(bodyStartIndex).filter(r => !isSeparatorRow(r));
+        if (bodyRows.length > 0) {
+            html += '<tbody>';
+            bodyRows.forEach(row => {
+                const cells = parseRow(row);
+                html += '<tr>' + cells.map(c => `<td>${c}</td>`).join('') + '</tr>';
+            });
+            html += '</tbody>';
+        }
+
+        html += '</table></div>';
+        output.push(html);
+        inTable = false;
+        tableRows = [];
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+        const rawLine = lines[i];
+        const trimmed = rawLine.trim();
+
+        if (!trimmed) {
+            flushParagraph();
+            flushList();
+            flushTable();
+            continue;
+        }
+
+        if (/^\|.*\|$/.test(trimmed)) {
+            flushParagraph();
+            flushList();
+            inTable = true;
+            tableRows.push(trimmed);
+            continue;
+        } else if (inTable) {
+            flushTable();
+        }
+
+        const headingMatch = trimmed.match(/^(#{1,4})\s+(.*?)$/);
+        if (headingMatch) {
+            flushParagraph();
+            flushList();
+            const depth = headingMatch[1].length;
+            output.push(`<h${depth}>${formatInlineMarkdown(headingMatch[2])}</h${depth}>`);
+            continue;
+        }
+
+        const ulMatch = trimmed.match(/^[*\-]\s+(.*?)$/);
+        if (ulMatch) {
+            flushParagraph();
+            if (listType !== 'ul') {
+                flushList();
+                listType = 'ul';
+                output.push('<ul>');
+            }
+            output.push(`<li>${formatInlineMarkdown(ulMatch[1])}</li>`);
+            continue;
+        }
+
+        const olMatch = trimmed.match(/^\d+\.\s+(.*?)$/);
+        if (olMatch) {
+            flushParagraph();
+            if (listType !== 'ol') {
+                flushList();
+                listType = 'ol';
+                output.push('<ol>');
+            }
+            output.push(`<li>${formatInlineMarkdown(olMatch[1])}</li>`);
+            continue;
+        }
+
+        flushList();
+        paragraphLines.push(trimmed);
     }
-    html = processedLines.join('\n');
-    
-    // Paragraphs
-    html = html.split(/\n{2,}/).map(p => {
-        p = p.trim();
-        if (!p) return "";
-        if (p.startsWith('<h') || p.startsWith('<ul') || p.startsWith('<li') || p.startsWith('</ul')) {
-            return p;
-        }
-        return `<p>${p.replace(/\n/g, '<br>')}</p>`;
-    }).join('\n');
-    
-    return html;
+
+    flushParagraph();
+    flushList();
+    flushTable();
+
+    return output.join('\n');
 }
 
 /**
